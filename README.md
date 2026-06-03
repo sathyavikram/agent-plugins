@@ -59,16 +59,23 @@ copilot plugin marketplace browse agent-plugins
 
 ---
 
-### Manual installation (GitHub Copilot CLI / Claude Code)
+### Manual installation (GitHub Copilot CLI / Claude Code / Google Antigravity)
 
 Install directly from the repository without registering the marketplace:
 
 ```sh
-# Install the freecad plugin directly from the repo subdirectory
+# Install the freecad plugin directly from the repo subdirectory (Copilot)
 copilot plugin install intelligentmachine/agent-plugins:plugins/freecad
 
-# Or from a local clone
+# Or from a local clone (Copilot / Claude / Google Antigravity)
 copilot plugin install ./plugins/freecad
+claude plugin install ./plugins/freecad
+agy plugin install ./plugins/freecad
+```
+
+To import already-installed Claude plugins directly into Google Antigravity CLI, run:
+```sh
+agy plugin import claude
 ```
 
 ---
@@ -114,6 +121,32 @@ Claude Code reads instructions from `CLAUDE.md` at the project root (and optiona
 
 3. Claude Code will automatically load `CLAUDE.md` on startup and apply the referenced skill instructions during the session.
 
+### Google Antigravity (AGY)
+
+#### CLI Integration
+Google Antigravity CLI (`agy`) loads plugins from standard configuration paths. You can install local clones of the plugins:
+
+```sh
+# Install FreeCAD and common plugins
+agy plugin install ./plugins/freecad
+agy plugin install ./plugins/common
+```
+
+#### Python SDK Integration
+If you are using the `google-antigravity` Python SDK, you can load the skills into your agent by configuring `LocalAgentConfig`:
+
+```python
+from google.antigravity import Agent, LocalAgentConfig
+
+config = LocalAgentConfig(
+    skills_paths=["/path/to/plugins/freecad", "/path/to/plugins/common"]
+)
+
+async with Agent(config) as agent:
+    response = await agent.chat("How do I split a long FreeCAD part?")
+    print(await response.text())
+```
+
 ---
 
 ## Repository layout
@@ -124,11 +157,15 @@ agent-plugins/
 │   └── marketplace.json          # GitHub Copilot CLI marketplace manifest
 ├── .claude-plugin/
 │   └── marketplace.json          # Symlink → .github/plugin/marketplace.json (Claude Code)
+├── .antigravity-plugin/
+│   └── marketplace.json          # Symlink → .github/plugin/marketplace.json (Google Antigravity)
 └── plugins/
     ├── common/
     │   ├── plugin.json
     │   ├── .claude-plugin/
     │   │   └── plugin.json
+    │   ├── .antigravity-plugin/
+    │   │   └── plugin.json       # Google Antigravity plugin manifest (mirrors plugin.json)
     │   └── skills/
     │       ├── feature-spec/
     │       │   └── SKILL.md
@@ -138,7 +175,10 @@ agent-plugins/
         ├── plugin.json           # Plugin manifest
         ├── .claude-plugin/
         │   └── plugin.json       # Claude Code plugin manifest (mirrors plugin.json)
-        ├── .mcp.json             # MCP server config (FreeCAD stdio server)
+        ├── .antigravity-plugin/
+        │   └── plugin.json       # Google Antigravity plugin manifest (mirrors plugin.json)
+        ├── .mcp.json             # MCP server config (FreeCAD stdio server for Copilot/Claude)
+        ├── mcp_config.json       # Symlink → .mcp.json (MCP config for Google Antigravity)
         ├── agents/
         │   ├── freecad-project.agent.md
         │   └── freecad-visual-validation.agent.md

@@ -23,6 +23,7 @@ Refer to specs/mission.md and specs/tech-stack.md for guidance.
 Important: You *must* Ask User Question, grouped on these 3, before writing to disk.
 
 ## Phase 3 - Implementation & validation
+Use the  freecad-project  agent to design
 Implement the remaining task groups.
 Update specs/2026-03-30-hello-hono/plan.md with changes and implement
 Mark this specs/roadmap.md phase as complete, Use your changelog skill to update the changelog with work done on this branch and commit this work, switch to main, and merge this branch, then delete it. Push changes to upstream
