@@ -1,4 +1,5 @@
 ---
+name: freecad-threading
 description: FreeCAD threading for FDM 3D printing — implementing male and female threaded features using Part.makeHelix and makePipeShell, with FDM-appropriate clearances.
 ---
 

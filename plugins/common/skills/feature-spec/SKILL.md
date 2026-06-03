@@ -1,4 +1,5 @@
 ---
+name: feature-spec
 description: Create the next feature spec from specs/roadmap.md by making a branch, asking one grouped feature-spec question set, and writing dated plan, requirements, and validation files.
 ---
 

@@ -1,4 +1,5 @@
 ---
+name: freecad-fits-tolerances
 description: FreeCAD fits and tolerances for FDM 3D printing — sliding fits, rotating fits, press/glue fits, snap tabs, and hinge knuckle construction for mating printed parts.
 ---
 

@@ -1,4 +1,5 @@
 ---
+name: freecad-project
 description: FreeCAD Project Architect — use for designing, structuring, building, and validating Python-based FreeCAD 3D modelling projects from spec to exported STEP/STL. Orchestrates project setup, part files, assembly, build workflow, and validation using the freecad-threading, freecad-fits-tolerances, and freecad-visual-validation agents.
 ---
 

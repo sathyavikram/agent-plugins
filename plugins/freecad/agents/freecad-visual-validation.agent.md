@@ -1,4 +1,5 @@
 ---
+name: freecad-visual-validation
 description: FreeCAD Visual Validation — subagent that renders all required views of a part or assembly using mcp_freecad_execute_freecad_script, analyses each image in its own context, and returns a structured pass/fail report. Invoke instead of running validation inline to keep the main context free of images.
 ---
 

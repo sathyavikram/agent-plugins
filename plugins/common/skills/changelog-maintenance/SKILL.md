@@ -1,4 +1,5 @@
 ---
+name: changelog-maintenance
 description: Maintain a root CHANGELOG.md with YYYY-MM-DD headings, initializing it from git commit history when missing and appending concise dated bullets before merge.
 ---
 
