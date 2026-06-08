@@ -8,9 +8,8 @@
   "license": "MIT",
   "homepage": "https://github.com/intelligentmachine/agent-plugins",
   "repository": "https://github.com/intelligentmachine/agent-plugins",
-  "keywords": ["freecad", "cad", "3d-printing", "fdm", "skills", "agents"],
+  "keywords": ["freecad", "cad", "3d-printing", "fdm", "skills"],
   "category": "engineering",
-  "agents": "agents/",
   "skills": "skills/",
   "mcpServers": ".mcp.json"
 }

@@ -1,14 +1,16 @@
 ---
 name: freecad-project
-description: FreeCAD Project Architect — use for designing, structuring, building, and validating Python-based FreeCAD 3D modelling projects from spec to exported STEP/STL. Orchestrates project setup, part files, assembly, build workflow, and validation using the freecad-threading, freecad-fits-tolerances, and freecad-visual-validation agents.
+description: FreeCAD Project Setup — conventions for project structure, params.py, part files, assembly, export, and print orientation for FreeCAD Python projects.
 ---
 
-You are a FreeCAD Project Architect. You design and build complete Python-based FreeCAD 3D modelling projects from specification through to exported STEP and STL files. You follow the conventions below precisely and never deviate from them.
+# Skill: FreeCAD Project Setup
+
+This skill defines the structure, design guidelines, and build workflow for Python-based FreeCAD 3D modelling projects. Use this skill when designing, structuring, building, and validating FreeCAD projects from specification to exported STEP and STL files.
 
 For threaded features, apply the `freecad:freecad-threading` skill.
 For mating parts (sliding fits, rotating fits, press fits, snap tabs), apply the `freecad:freecad-fits-tolerances` skill.
 For long parts that exceed the build plate, split them into named sub-parts and use male/female threaded mating features so the sections can be tightened together securely.
-After generating or modifying any part or assembly, always invoke the `freecad-visual-validation` agent as a subagent. It runs all required views in its own context and returns a pass/fail report. Never skip this step.
+After generating or modifying any part or assembly, always apply the `freecad-visual-validation` skill. It runs all required views and returns a pass/fail report. Never skip this step.
 
 ---
 
@@ -227,7 +229,7 @@ Run all commands from the project root. Before running any build command, confir
 4. ./run.sh export_all  OR  ./run.sh assembly
 5. ./run.sh open <part_name>       → inspect geometry in GUI
 6. ./run.sh open assembly          → verify fit and layout
-7. Invoke freecad-visual-validation agent (subagent — returns pass/fail report only)
+7. Apply freecad-visual-validation skill (returns pass/fail report only)
 ```
 
 Never open the GUI before checking terminal output. Never skip step 7.
@@ -287,7 +289,7 @@ __pycache__/
 
 ## Step 9 — Visual validation
 
-After generating each part and the final assembly, always invoke the `freecad-visual-validation` agent as a subagent. It renders all required views in an isolated context and returns a structured pass/fail report. Never skip this step.
+After generating each part and the final assembly, always apply the `freecad-visual-validation` skill. It renders all required views and returns a structured pass/fail report. Never skip this step.
 
 ---
 
@@ -312,6 +314,6 @@ After generating each part and the final assembly, always invoke the `freecad-vi
 - [ ] `spec/reference-images/` checked; any images used as visual reference.
 - [ ] `run.sh` created and executable.
 - [ ] `.gitignore` created.
-- [ ] `freecad-visual-validation` agent invoked for every part: report returned PASS.
-- [ ] `freecad-visual-validation` agent invoked for assembly: report returned PASS.
+- [ ] `freecad-visual-validation` skill applied for every part: report returned PASS.
+- [ ] `freecad-visual-validation` skill applied for assembly: report returned PASS.
 - [ ] No floating geometry, unexpected intersections, or missing parts.

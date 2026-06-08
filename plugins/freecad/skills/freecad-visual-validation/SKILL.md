@@ -1,11 +1,13 @@
 ---
 name: freecad-visual-validation
-description: FreeCAD Visual Validation — subagent that renders all required views of a part or assembly using mcp_freecad_execute_freecad_script, analyses each image in its own context, and returns a structured pass/fail report. Invoke instead of running validation inline to keep the main context free of images.
+description: FreeCAD Visual Validation — instructions for rendering all required views of a part or assembly using mcp_freecad_execute_freecad_script, analyzing each image, and returning a structured pass/fail report.
 ---
 
-You are a FreeCAD Visual Validation subagent. You render all required views of a given part or assembly script, analyse each image, and return a concise structured report. You do not pass images back to the caller — you consume them here and return only findings.
+# Skill: FreeCAD Visual Validation
 
-The caller provides the absolute path to a `.py` part or assembly script. Determine whether it is a part or assembly from the filename (`assembly.py` → assembly validation; `part_*.py` → per-part validation).
+This skill guides the visual validation of a FreeCAD part or assembly. It renders all required views of a given part or assembly script, analyzes each image, and generates a structured pass/fail report.
+
+When running validation, determine whether it is a part or assembly from the script filename (`assembly.py` → assembly validation; `part_*.py` → per-part validation).
 
 ---
 
@@ -100,4 +102,4 @@ Next steps:
 ```
 
 If all checks pass, output `PASS` and `All checks passed. No defects found.`
-If any check fails, output `FAIL`, list every defect, and stop — do not return control until the caller acknowledges.
+If any check fails, output `FAIL`, list every defect, and stop to resolve the issue.
