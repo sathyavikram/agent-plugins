@@ -11,21 +11,21 @@ Important: You *must* Ask User Question, grouped on these 3, before writing to d
 ## Phase 2 - Create spec
 
 Invoke the `feature-spec` skill from the `common` plugin.
-1. Find the next incomplete phase on `specs/roadmap.md` and create/switch to a new branch.
-2. Ask the user a single grouped question set to clarify requirements for:
+- Find the next incomplete phase on `specs/roadmap.md` and create/switch to a new branch.
+- Ask the user a single grouped question set to clarify requirements for:
    - `plan.md` (task groups, order, dependencies)
    - `requirements.md` (scope, constraints, non-goals)
    - `validation.md` (required checks, manual review, merge criteria)
-3. Create the dated spec folder `specs/YYYY-MM-DD-feature-name/` and write those three files.
+- Create the dated spec folder `specs/YYYY-MM-DD-feature-name/` and write those three files.
 
 ## Phase 3 - Implementation & validation
 
 Apply the `freecad-project` skill to implement the spec.
-1. Build the parts (`part_NN_*.py`), assemble (`assembly.py`), and set up the project files (`params.py`, `run.sh`, `export_all.py`, `.gitignore`).
-2. After generating or modifying any part or assembly, apply the `freecad-visual-validation` skill to render, review, and confirm a passing PASS report.
-3. Mark the roadmap phase as complete in `specs/roadmap.md`.
-4. Invoke the `changelog-maintenance` skill from the `common` plugin to update the root `CHANGELOG.md` with the work done.
-5. Commit the work, switch to `main`, merge the branch, delete it, and push changes upstream.
+- Build the parts (`part_NN_*.py`), assemble (`assembly.py`), and set up the project files (`params.py`, `run.sh`, `export_all.py`, `.gitignore`).
+- After generating or modifying any part or assembly, apply the `freecad-visual-validation` skill to render, review, and confirm a passing PASS report.
+- Mark the roadmap phase as complete in `specs/roadmap.md`.
+- Invoke the `changelog-maintenance` skill from the `common` plugin to update the root `CHANGELOG.md` with the work done.
+- Commit the work, switch to `main`, merge the branch, delete it, and push changes upstream.
 
 ## Phase 4 - Re-planning
 
