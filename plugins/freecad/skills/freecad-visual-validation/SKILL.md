@@ -1,83 +1,236 @@
 ---
 name: freecad-visual-validation
-description: FreeCAD Visual Validation — instructions for rendering all required views of a part or assembly using mcp_freecad_execute_freecad_script, analyzing each image, and returning a structured pass/fail report.
+description: >
+  FreeCAD Visual Validation — instructions for rendering all required views of a part or
+  assembly, analysing each image, and returning a structured pass/fail report.
+  Updated for server v3 which splits functionality into 4 focused tools: render_freecad_script,
+  inspect_freecad_assembly, section_freecad_model, and check_interference.
 ---
 
-# Skill: FreeCAD Visual Validation
+# Skill: FreeCAD Visual Validation (v3)
 
-This skill guides the visual validation of a FreeCAD part or assembly. It renders all required views of a given part or assembly script, analyzes each image, and generates a structured pass/fail report.
-
-When running validation, determine whether it is a part or assembly from the script filename (`assembly.py` → assembly validation; `part_*.py` → per-part validation).
-
----
-
-## Tool — mcp_freecad_execute_freecad_script parameters
-
-| Parameter | Values | Notes |
-|---|---|---|
-| `script_path` | absolute path to `.py` file | required |
-| `view_angle` | `Isometric`, `Top`, `Bottom`, `Front`, `Back`, `Left`, `Right` | ignored when `azimuth`+`elevation` are set |
-| `azimuth` | 0–360° | custom horizontal angle |
-| `elevation` | -90–90° | custom vertical angle |
-| `zoom` | `1.0` = fit all, `2.0` = 2× closer | |
-| `width` / `height` | pixels, defaults 800×600 | |
-| `background` | hex string e.g. `'#ffffff'` | |
+Validates a FreeCAD part or assembly visually and analytically.
+Determine mode from the script filename: `assembly.py` → assembly; `part_*.py` → per-part.
 
 ---
 
-## Per-part validation — required views
+## Tools (v3)
+
+The MCP server has 4 focused tools, registered under the `freecad` server name:
+
+### 1. `render_freecad_script`
+Execute a FreeCAD Python script and return rendered PNG image(s) with geometry metadata. Use this for standard rendering, camera controls, custom angles, and multi-view bursts.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `script_path` | string | **required** | Absolute or `~`-relative path to a FreeCAD Python (`.py`) file. |
+| `render_views` | string[] | — | Render multiple preset views in one call — returns a labelled PNG per view. Example: `["Isometric","Front","Top","Right"]`. When set, `view_angle` and `elevation`/`azimuth` are ignored. |
+| `view_angle` | string | `Isometric` | Single preset: `Top`, `Bottom`, `Front`, `Back`, `Left`, `Right`, `Isometric`. |
+| `elevation` | number | — | Custom camera elevation in degrees (-90 to 90). |
+| `azimuth` | number | — | Custom camera azimuth in degrees (0–360). |
+| `zoom` | number | `1.0` | `1.0` = fit-all, `2.0` = 2× closer, `0.5` = 2× farther. |
+| `width` | integer | `1600` | Output image width in pixels. |
+| `height` | integer | `1200` | Output image height in pixels. |
+| `background` | string | `#0d1117` | Background hex colour (e.g. `#ffffff`). |
+
+### 2. `inspect_freecad_assembly`
+Visually inspect a FreeCAD assembly or multi-body part. Use to explode parts, highlight specific parts, focus on a single part, or draw dimension labels.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `script_path` | string | **required** | Absolute path to the FreeCAD Python script. |
+| `view_angle` | string | `Isometric` | Camera preset. |
+| `zoom` | number | `1.0` | Zoom factor. |
+| `explode_factor` | number | `0.0` | Displace parts outward. `0.0` = normal, `1.0` = moderate, `2.0` = wide. |
+| `highlight_objects` | string[] | — | Render these objects at full opacity; all others dimmed. |
+| `focus_object` | string | — | Render only this object, zoomed to fit. |
+| `show_dimensions` | boolean | `false` | Draw overall W × D × H in mm at the corner and centroid labels. |
+
+### 3. `section_freecad_model`
+Render diagnostic views of a FreeCAD model: cross-section cuts, wireframe, surface normal map, curvature heat-map, and orientation checks.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `script_path` | string | **required** | Absolute path to the FreeCAD Python script. |
+| `view_angle` | string | `Isometric` | Camera preset. |
+| `zoom` | number | `1.0` | Zoom factor. |
+| `section_plane` | string or object | — | Clip model. `"XY"`, `"XZ"`, `"YZ"`, or `{"normal":[nx,ny,nz],"origin":[ox,oy,oz]}`. |
+| `section_offset` | number | `0.5` | Cut position along the bounding box (0.0–1.0). |
+| `render_mode` | string | `shaded` | `shaded`, `wireframe`, `shaded+wireframe`, `normals`, or `curvature`. |
+| `orientation_check` | boolean | `false` | Return orientation details in metadata (`dimensions_mm`, `center_of_mass`, `estimated_print_face`). |
+
+### 4. `check_interference`
+Compute the Boolean intersection volume (mm³) between named object pairs. No image produced.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `script_path` | string | ✅ | Absolute path to the FreeCAD Python script. |
+| `pairs` | `[[str, str]]` | ✅ | Object label pairs to check. Example: `[["Body","Body001"]]` |
+
+---
+
+## Per-part validation — required calls
 
 Run for every `part_*.py` after creation or modification:
 
-| # | `view_angle` | `zoom` | Check |
-|---|---|---|---|
-| 1 | `Isometric` | `1.0` | Overall shape and proportions |
-| 2 | `Front` | `1.0` | Front profile, wall thickness |
-| 3 | `Top` | `1.0` | Top-down footprint |
-| 4 | `Right` | `1.0` | Side profile |
-| 5 | `Isometric` | `2.0` | Detail features: holes, ribs, grooves, fillets |
+### Step 1 — Multi-view burst (using `render_freecad_script`)
+```json
+{
+  "script_path": "...",
+  "render_views": ["Isometric", "Front", "Top", "Right"],
+  "zoom": 1.0
+}
+```
+Checks: overall shape, proportions, front/top/side profiles, wall thickness.
 
-For parts with small or complex features (threads, snap tabs, hinge knuckles), add:
+### Step 2 — Orientation & dimensions check (using `inspect_freecad_assembly` and `section_freecad_model`)
+- To view overall bounding box dimensions (W × D × H) and centroid labels:
+  Use `inspect_freecad_assembly`:
+  ```json
+  {
+    "script_path": "...",
+    "view_angle": "Isometric",
+    "show_dimensions": true
+  }
+  ```
+- To perform print orientation check (estimated print face, center of mass, aspect ratios):
+  Use `section_freecad_model`:
+  ```json
+  {
+    "script_path": "...",
+    "view_angle": "Isometric",
+    "orientation_check": true
+  }
+  ```
 
-| # | `azimuth` | `elevation` | `zoom` | Check |
-|---|---|---|---|---|
-| 6 | 45 | 30 | `3.0` | Close-up of complex feature |
-| 7 | 225 | 20 | `3.0` | Opposite side of same feature |
+### Step 3 — Detail close-up (using `render_freecad_script` for complex features only: threads, snap tabs, knuckles)
+```json
+{
+  "script_path": "...",
+  "azimuth": 45,
+  "elevation": 30,
+  "zoom": 3.0
+}
+```
+Plus opposite side:
+```json
+{
+  "script_path": "...",
+  "azimuth": 225,
+  "elevation": 20,
+  "zoom": 3.0
+}
+```
+
+### Step 4 — Cross-section (using `section_freecad_model` for internal features: bores, threads, snap depth)
+```json
+{
+  "script_path": "...",
+  "section_plane": "XZ",
+  "section_offset": 0.5,
+  "zoom": 1.5
+}
+```
+
+### Step 5 — Wireframe (using `section_freecad_model` for topology / mesh quality)
+```json
+{
+  "script_path": "...",
+  "view_angle": "Isometric",
+  "render_mode": "wireframe"
+}
+```
 
 ---
 
-## Assembly validation — required views
+## Assembly validation — required calls
 
-Run after `assembly.py` completes:
+### Step 1 — Full multi-view burst (using `render_freecad_script`)
+```json
+{
+  "script_path": "assembly.py",
+  "render_views": ["Isometric", "Front", "Top", "Right", "Back"],
+  "zoom": 1.0
+}
+```
+From the response **metadata**, read:
+- `touching_pairs` — which parts are mated/touching
+- `joints` — declared joints parsed from `# @joint` comments
+- `shape_info[].centroid` — detect misaligned parts
+- `shape_info[].color_rgb` — verify distinct colours (same colour = missing ShapeColor)
 
-| # | `view_angle` / angles | `zoom` | Check |
-|---|---|---|---|
-| 1 | `Isometric` | `1.0` | Full assembly, all parts visible |
-| 2 | `Front` | `1.0` | Front elevation, vertical alignment |
-| 3 | `Top` | `1.0` | Top-down, horizontal layout |
-| 4 | `Right` | `1.0` | Side elevation |
-| 5 | `Back` | `1.0` | Rear — nothing missing or protruding |
-| 6 | azimuth=45, elevation=15 | `1.2` | Low-angle 3/4 — spot z-offset errors |
-| 7 | azimuth=225, elevation=15 | `1.2` | Opposite low-angle 3/4 |
-| 8 | `Isometric` | `2.5` | Close-up on primary joint/interface |
+### Step 2 — Exploded view & dimensions (using `inspect_freecad_assembly`)
+```json
+{
+  "script_path": "assembly.py",
+  "view_angle": "Isometric",
+  "explode_factor": 1.2,
+  "show_dimensions": true
+}
+```
+Confirms every part is present and correctly shaped when separated, with W × D × H dimensions.
+
+### Step 3 — Highlight each joint interface (using `inspect_freecad_assembly`)
+For every pair in `touching_pairs`:
+```json
+{
+  "script_path": "assembly.py",
+  "highlight_objects": ["BodyA", "BodyB"],
+  "view_angle": "Isometric",
+  "zoom": 2.0
+}
+```
+
+### Step 4 — Interference check (using `check_interference` on all `touching_pairs`)
+```json
+{
+  "script_path": "assembly.py",
+  "pairs": [["BodyA", "BodyB"], ["BodyA", "BodyC"]]
+}
+```
+`overlap_volume_mm3 > 0.001` on a clearance joint = ❌ design error.
+
+### Step 5 — Focus per suspect part (using `inspect_freecad_assembly`)
+If any part looks wrong in the multi-view burst:
+```json
+{
+  "script_path": "assembly.py",
+  "focus_object": "BodyA",
+  "zoom": 1.2,
+  "show_dimensions": true
+}
+```
+
+### Step 6 — Cross-section at primary joint (using `section_freecad_model`)
+```json
+{
+  "script_path": "assembly.py",
+  "section_plane": "XZ",
+  "section_offset": 0.5,
+  "zoom": 1.5
+}
+```
+Reveals thread engagement, snap-lock depth, bore alignment.
 
 ---
 
 ## What to check in every image
 
-- **No floating geometry**: every part at its intended position; nothing hanging in mid-air.
-- **No unexpected intersections**: parts that should not overlap do not penetrate each other.
-- **Correct proportions**: if `spec/reference-images/` are available, silhouette must match.
-- **Wall thickness visible**: thin walls appear as distinct surfaces, not paper-thin slivers.
-- **Features present**: holes, ribs, grooves, tabs, and knuckles visible and correctly placed.
-- **Assembly completeness**: all parts listed in `assembly.py` are visible; none missing.
-- **Colour coding**: each part has a distinct colour; adjacent same-colour parts indicate missing `ShapeColor` assignments.
+- **No floating geometry** — every part at its intended position.
+- **No unexpected intersections** — use `check_interference`; do not rely on visual only.
+- **Correct proportions** — if `spec/reference-images/` exist, silhouette must match.
+- **Wall thickness visible** — distinct surfaces, not paper-thin slivers.
+- **Features present** — holes, ribs, grooves, tabs, knuckles correctly placed.
+- **Assembly completeness** — all parts from `assembly.py` visible; none missing.
+- **Colour coding** — each part distinct colour; same-colour adjacent parts → missing `ShapeColor`.
+- **Dimension labels correct** — W×D×H from `show_dimensions` must match design spec.
+- **Touching pairs complete** — all intended joints appear in `metadata.touching_pairs`.
+- **Joints declared** — if `# @joint` DSL is used, all declared joints must appear in `metadata.joints`.
+- **Orientation** — `estimated_print_face` makes sense for the part's intended orientation.
 
 ---
 
 ## Output format
-
-Return a report in this exact format — no images, no raw MCP output:
 
 ```
 VISUAL VALIDATION REPORT
@@ -92,14 +245,34 @@ Checks:
   [ ] Correct proportions
   [ ] Wall thickness visible
   [ ] Features present
-  [x] Assembly completeness   ← example defect
+  [ ] Assembly completeness
+  [ ] Colour coding
+  [ ] Dimension labels correct
+  [ ] Touching pairs complete
+  [ ] Interference clear (from check_interference)
 
 Defects:
-  1. <view #> — <what was observed> — <file and line to fix>
+  1. <view / call #> — <what was observed> — <file and line to fix>
 
 Next steps:
   - <fix instruction>
 ```
 
-If all checks pass, output `PASS` and `All checks passed. No defects found.`
-If any check fails, output `FAIL`, list every defect, and stop to resolve the issue.
+If all checks pass: `PASS` and `All checks passed. No defects found.`
+If any check fails: `FAIL`, list every defect, stop to resolve.
+
+---
+
+## Joint annotation DSL (Enhancement 10)
+
+Add structured comments to any FreeCAD script to declare joints.
+The renderer parses them and returns them in `metadata.joints`.
+
+```python
+# @joint BodyA.Face3 -> BodyB.Face1  type=sliding  clearance=0.2mm
+# @joint BodyA.Face5 -> BodyC.Face1  type=press
+# @constraint BodyA  coaxial  BodyB  axis=Z
+```
+
+Validation step: verify every `metadata.joints` entry has a corresponding `touching_pairs` entry.
+Mismatch → declared joint is not geometrically mated.
