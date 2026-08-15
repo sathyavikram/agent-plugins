@@ -10,7 +10,7 @@ description: >
 # Skill: FreeCAD Visual Validation (v3)
 
 Validates a FreeCAD part or assembly visually and analytically.
-Determine mode from the script filename: `assembly.py` → assembly; `part_*.py` → per-part.
+Determine mode from the script filename: `assembly.py` → assembly; part scripts (`<part_name>.py`) → per-part.
 
 ---
 
@@ -71,7 +71,7 @@ Compute the Boolean intersection volume (mm³) between named object pairs. No im
 
 ## Per-part validation — required calls
 
-Run for every `part_*.py` after creation or modification:
+Run for every part script (`<part_name>.py`) after creation or modification:
 
 ### Step 1 — Multi-view burst (using `render_freecad_script`)
 ```json

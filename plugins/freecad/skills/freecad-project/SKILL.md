@@ -26,8 +26,8 @@ project-name/
 │   ├── roadmap.md
 │   └── reference-images/
 ├── params.py
-├── part_01_<name>.py
-├── part_02_<name>.py
+├── <part_name>.py
+├── <part_name>.py
 ├── assembly.py
 ├── export_all.py
 ├── run.sh
@@ -62,7 +62,7 @@ The `spec/` folder is provided by the project owner — never create it or modif
 
 Default build plate: **175 × 175 × 175 mm** at `SCALE = 1.0`. If `spec/requirements.md` specifies different dimensions, use those and add `BUILD_PLATE_X/Y/Z` to params.
 
-If any part dimension exceeds the build plate: split it into named sub-parts (`part_NN_name_top.py`, `part_NN_name_bottom.py`), add alignment features using male/female threaded mating sections instead of dowel holes, and update `assembly.py`.
+If any part dimension exceeds the build plate: split it into named sub-parts (`<name>_top.py`, `<name>_bottom.py`), add alignment features using male/female threaded mating sections instead of dowel holes, and update `assembly.py`.
 
 ### params.py template
 
@@ -88,9 +88,9 @@ EXPORT_DIR  = os.path.join(PROJECT_DIR, "exports")
 
 ---
 
-## Step 3 — Part files (`part_NN_name.py`)
+## Step 3 — Part files (`<part_name>.py`)
 
-Name files `part_NN_name.py` with zero-padded numbers (`part_01_body.py`, `part_02_lid.py`).
+Name files using clean descriptive filenames without numbers (e.g. `body.py`, `lid.py`, `follower_frame.py`). Do not use numbered prefixes like `part_01_` or `part_NN_`. This avoids renumbering files and updating imports when components are added, removed, or merged.
 
 ### Standard boilerplate
 
@@ -112,8 +112,8 @@ importlib.reload(params)
 
 CURRENT_DIR  = os.path.dirname(os.path.abspath(__file__))
 EXPORT_BASE  = os.path.join(CURRENT_DIR, "exports")
-EXPORT_STEP  = os.path.join(EXPORT_BASE, "part_NN_name.step")
-EXPORT_STL   = os.path.join(EXPORT_BASE, "part_NN_name.stl")
+EXPORT_STEP  = os.path.join(EXPORT_BASE, "<part_name>.step")
+EXPORT_STL   = os.path.join(EXPORT_BASE, "<part_name>.stl")
 
 
 def construct_<part_name>():
@@ -174,7 +174,7 @@ if __name__ == "__main__":
 
 ## Step 5 — export_all.py
 
-Standalone helper that runs every `part_*.py` headlessly via `freecadcmd`, clears exports first, and reports success/failure per part. Use the standard template (subprocess per part, print lines containing Export/Error/Warning, report `N/total` at end).
+Standalone helper that runs every part script headlessly via `freecadcmd`, clears exports first, and reports success/failure per part. Discovers part files dynamically (e.g., all `.py` files excluding `params.py`, `assembly.py`, `export_all.py` or defined in a part list). Use the standard template (subprocess per part, print lines containing Export/Error/Warning, report `N/total` at end).
 
 ---
 
@@ -252,13 +252,13 @@ Never open the GUI before checking terminal output. Never skip step 7.
 Isolate from the traceback and run alone:
 
 ```bash
-./run.sh part_03_lid.py
+./run.sh lid.py
 ```
 
 Fix, then open in GUI to confirm before rebuilding everything:
 
 ```bash
-./run.sh open part_03_lid
+./run.sh open lid
 ```
 
 ### Common issues

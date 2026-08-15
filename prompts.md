@@ -21,7 +21,7 @@ Invoke the `feature-spec` skill from the `common` plugin.
 ## Phase 3 - Implementation & validation
 
 Apply the `freecad-project` skill to implement the spec.
-- Build the parts (`part_NN_*.py`), assemble (`assembly.py`), and set up the project files (`params.py`, `run.sh`, `export_all.py`, `.gitignore`).
+- Build the parts (`<part_name>.py`), assemble (`assembly.py`), and set up the project files (`params.py`, `run.sh`, `export_all.py`, `.gitignore`).
 - After generating or modifying any part or assembly, apply the `freecad-visual-validation` skill to render, review, and confirm a passing PASS report.
 - Mark the roadmap phase as complete in `specs/roadmap.md`.
 - Invoke the `changelog-maintenance` skill from the `common` plugin to update the root `CHANGELOG.md` with the work done.
