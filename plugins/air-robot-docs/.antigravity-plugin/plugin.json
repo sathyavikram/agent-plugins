@@ -1,0 +1,14 @@
+{
+  "name": "air-robot-docs",
+  "description": "Air Robotics skill for bootstrapping, authoring, styling, and publishing standalone robot documentation repos integrated with air-robotics.ai.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Sathya Vikram"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/sathyavikram/agent-plugins",
+  "repository": "https://github.com/sathyavikram/agent-plugins",
+  "keywords": ["air-robotics", "robotics", "docs", "astro", "starlight", "skills"],
+  "category": "documentation",
+  "skills": "skills/"
+}

@@ -31,6 +31,18 @@
       "license": "MIT",
       "keywords": ["freecad", "cad", "3d-printing", "fdm", "skills", "agents"],
       "category": "engineering"
+    },
+    {
+      "name": "air-robot-docs",
+      "description": "Air Robotics skill for bootstrapping, authoring, styling, and publishing standalone robot documentation repos integrated with air-robotics.ai.",
+      "version": "1.0.0",
+      "source": "./plugins/air-robot-docs",
+      "author": {
+        "name": "Sathya Vikram"
+      },
+      "license": "MIT",
+      "keywords": ["air-robotics", "robotics", "docs", "astro", "starlight", "skills"],
+      "category": "documentation"
     }
   ]
 }
