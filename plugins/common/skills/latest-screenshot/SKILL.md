@@ -23,3 +23,4 @@ Use this skill when the user refers to their latest screenshot (e.g., "look at m
 
 3. **Inspect the screenshot**:
    - Read the resolved image file using `read_file` with its absolute path, then address the user's request based on what is shown in the image.
+   - If there are red-marked, circled, boxed, or otherwise annotated areas in the image, focus specifically on those areas.
