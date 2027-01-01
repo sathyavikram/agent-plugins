@@ -254,14 +254,14 @@ Checks:
 Defects:
   1. <view / call #> — <what was observed> — <file and line to fix>
 
-Rendered Images:
-  - [<view / step name>](file:///absolute/path/to/image.png)
-
 Next steps:
   - <fix instruction>
 ```
 
-Always include clickable `file://` links to all rendered images produced during validation so the user can inspect them directly.
+**Rendered Images** (output as normal Markdown *outside* any code block so links are clickable):
+- [<view / step name>](file:///absolute/path/to/image.png)
+
+Always include clickable `file://` links to all rendered images produced during validation outside of code blocks so the user can click and inspect them directly.
 If all checks pass: `PASS` and `All checks passed. No defects found.`
 If any check fails: `FAIL`, list every defect, stop to resolve.
 
